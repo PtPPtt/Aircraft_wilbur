@@ -1,0 +1,129 @@
+@startuml
+
+abstract class AbstractFlyingObject
+{
+    # locationX:int
+    # locationY:int
+    # speedX:int
+    # speedY:int
+    # image:BufferedImage
+    # width:int
+    # height:int
+    # isValid:boolean
+
+    + AbstractFlyingObject(int locationX, int locationY, int speedX, int speedY)
+    + forward():void
+    + crash(AbstractFlyingObject flyingObject):boolean
+    + setLocation(double locationX, double locationY):void
+    + getLocationX():int
+    + getLocationY():int
+    + getSpeedY():int
+    + getImage():BufferedImage
+    + getWidth():int
+    + getHeight():int
+    + notValid():boolean
+    + vanish():void
+}
+
+enum PropType {
+  HEAL
+  FIRE
+  BOMB
+}
+
+
+abstract class FlyingProps {
+    + FlyingProps(int locationX, int locationY, int speedY, int speedX)
+    + {abstract}getType():PropType
+    + {abstract}getActivated(HeroAircraft hero):void
+}
+
+class FireSupplyProduct {
+    - type:PropType
+    + FireSupplyProduct(int locationX, int locationY, int speedY, int speedX)
+    + getActivated(HeroAircraft hero):void
+    + getType():PropType
+}
+
+class BombSupplyProduct {
+    - type:PropType
+    - observers:List<Observer>
+    + BombSupplyProduct(int locationX, int locationY, int speedY, int speedX)
+    + getActivated(HeroAircraft hero):void
+    + getType():PropType
+    + registerObserver(Observer o):void
+    + removeObserver(Observer o):void
+    + notifyObservers():void
+}
+
+class HpPackProduct {
+    - hpRecover:int
+    - type:PropType
+    + HpPackProduct(int locationX, int locationY, int speedY, int speedX)
+    + getActivated(HeroAircraft hero):void
+    + getType():PropType
+}
+
+class SuperFireSupplyProduct {
+    - type:PropType
+    + SuperFireSupplyProduct(int locationX, int locationY, int speedY, int speedX)
+    + getActivated(HeroAircraft hero):void
+    + getType():PropType
+}
+
+FlyingProps <|-- FireSupplyProduct
+FlyingProps <|-- BombSupplyProduct
+FlyingProps <|-- HpPackProduct
+FlyingProps <|-- SuperFireSupplyProduct
+
+AbstractFlyingObject <|-- FlyingProps
+
+
+
+abstract class PropCreator {
+    # p:FlyingProps
+    + {abstract} createNewProp(int locationX, int locationY, int speedY, int speedX):FlyingProps
+    + PropCreator()
+}
+
+class FireSupply { 
+    + FireSupply()
+    + createNewProp(int locationX, int locationY, int speedY, int speedX):FireSupplyProduct
+    
+}
+
+class BombSupply {
+    + BombSupply()
+    + createNewProp(int locationX, int locationY, int speedY, int speedX):BombSupplyProduct
+    
+}
+
+class HpPack {
+    + HpPack()
+    + createNewProp(int locationX, int locationY, int speedY, int speedX):HpPackProduct
+}
+
+class SuperFireSupply {
+    + SuperFireSupply()
+    + createNewProp(int locationX, int locationY, int speedY, int speedX):SuperFireSupplyProduct
+}
+
+
+PropCreator <|-- FireSupply
+PropCreator <|-- BombSupply
+PropCreator <|-- HpPack
+PropCreator <|-- SuperFireSupply
+
+'=============== 抽象层 =================
+PropCreator ..> FlyingProps : <<create>>
+
+'=============== 具体层 =================
+FireSupply  ..> FireSupplyProduct : <<create>>
+BombSupply  ..> BombSupplyProduct : <<create>>
+HpPack      ..> HpPackProduct     : <<create>>
+SuperFireSupply  ..> SuperFireSupplyProduct : <<create>>
+
+AbstractGame --> PropCreator
+FlyingProps --> PropType
+AbstractGame --> PropType
+@enduml

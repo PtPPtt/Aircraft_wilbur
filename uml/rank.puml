@@ -1,0 +1,67 @@
+@startuml
+
+class ScoreRecord {
+        - rank : int
+        - playerName : String
+        - score : int
+        - recordTime : LocalDateTime
+        + ScoreRecord(playerName, score, recordTime)
+        + getRank() : int
+        + getPlayerName() : String
+        + getScore() : int
+        + getRecordTime() : LocalDateTime
+        + setRank(int rank) : void
+        + toString():String
+    }
+
+
+    interface ScoreDao {
+        + insert(record : ScoreRecord) : void
+        + getTopN(n : int) : List<ScoreRecord>
+        + deleteByIndex(int index)：void
+    }
+
+    class ScoreDaoImplEasy {
+        - file: Path
+        + insert(record : ScoreRecord) : void
+        + getTopN(n : int) : List<ScoreRecord>
+        + deleteByIndex(int index):void
+        - lineToRecord(line : String) : ScoreRecord
+    }
+
+    class ScoreDaoImplNormal {
+            - file: Path
+            + insert(record : ScoreRecord) : void
+            + getTopN(n : int) : List<ScoreRecord>
+            + deleteByIndex(int index):void
+            - lineToRecord(line : String) : ScoreRecord
+    }
+
+    class ScoreDaoImplHard {
+            - file: Path
+            + insert(record : ScoreRecord) : void
+            + getTopN(n : int) : List<ScoreRecord>
+            + deleteByIndex(int index):void
+            - lineToRecord(line : String) : ScoreRecord
+    }
+
+    class ScoreService {
+  - dao : ScoreDao
+  + ScoreService(dao : ScoreDao)
+  + saveScore(playerName : String, score : int) : void
+  + getTopN(n : int) : List<ScoreRecord>
+  + deleteByIndex(int index):void
+}
+
+
+ScoreDao <|.. ScoreDaoImplEasy : implements
+ScoreDao <|.. ScoreDaoImplNormal : implements
+ScoreDao <|.. ScoreDaoImplHard : implements
+ScoreService --> ScoreDao : uses
+ScoreDaoImplEasy --> ScoreRecord : uses
+ScoreDaoImplNormal --> ScoreRecord : uses
+ScoreDaoImplHard --> ScoreRecord : uses
+
+AbstractGame --> ScoreService
+
+@enduml

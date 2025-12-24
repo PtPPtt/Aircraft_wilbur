@@ -1,0 +1,105 @@
+@startuml
+
+class GameEasy {
+  + GameEasy(boolean soundEnable)
+  ' 构造函数\nsoundEnable: 音效开关
+
+  # void initializeDifficultySettings()
+  ' 初始化简单难度配置
+
+  # void handleBossEnemyGeneration()
+  ' 空实现，简单模式无Boss
+
+  # void shootActionBossEnemy()
+  ' 空实现，简单模式无Boss
+
+  # int getDifficultyLevel()
+  ' 返回难度级别0
+}
+
+abstract class AbstractGame {
+  ' 方法注释
+  {abstract} void initializeDifficultySettings()
+  ' 初始化难度特定设置\n由子类实现具体的难度配置
+
+  {abstract} void handleBossEnemyGeneration()
+  ' 处理Boss敌机生成逻辑\n简单模式可空实现
+
+  {abstract} void shootActionBossEnemy()
+  ' Boss敌机射击行为\n简单模式可空实现
+
+  {abstract} int getDifficultyLevel()
+  ' 获取难度级别\n返回0-简单,1-普通,2-困难
+
+  ' 变量注释
+  # int enemyMaxNumber
+  ' 普通敌机最大数量
+
+  # int eliteMaxNumber
+  ' 精英敌机最大数量
+
+  # int superEliteMaxNumber
+  ' 超级精英敌机最大数量
+
+  # int bossMaxNumber
+  ' Boss敌机最大数量
+
+  # double mobEnemyProbability
+  ' 普通敌机生成概率
+
+  # double eliteEnemyProbability
+  ' 精英敌机生成概率
+
+  # double superEliteEnemyProbability
+  ' 超级精英敌机生成概率
+}
+note top of AbstractGame
+  抽象模板类（省略了所有非抽象方法
+  以及不需要子类实现的成员变量）
+end note
+
+' 子类注释
+note bottom of GameEasy
+  简单难度游戏实现
+  无Boss敌机，敌机属性较低
+  属性增长机制关闭
+end note
+
+
+
+class GameNormal {
+  + GameEasy(boolean soundEnable)
+  # void initializeDifficultySettings()
+  # void handleBossEnemyGeneration()
+  # void shootActionBossEnemy()
+  # int getDifficultyLevel()
+}
+
+note bottom of GameNormal
+  普通难度游戏实现
+  有Boss敌机，boss敌机血量不变，
+  敌机属性中等，
+  属性增长机制开启
+end note
+
+class GameHard {
+  + GameEasy(boolean soundEnable)
+  # void initializeDifficultySettings()
+  # void handleBossEnemyGeneration()
+  # void shootActionBossEnemy()
+  # int getDifficultyLevel()
+}
+
+note bottom of GameHard
+  困难度游戏实现
+  有Boss敌机，boss敌机血量增加，
+  敌机属性困难，
+  属性增长机制开启
+end note
+
+AbstractGame <|-- GameEasy
+AbstractGame <|-- GameNormal
+AbstractGame <|-- GameHard
+
+
+@enduml

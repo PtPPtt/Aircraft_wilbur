@@ -1,0 +1,66 @@
+@startuml
+
+interface Observer {
+    + update()
+}
+
+abstract class AbstractGame
+
+class AbstractAircraft{}
+
+class BaseBullet{}
+
+class EliteEnemyProduct {
+    - shootStrategy:AircraftShoot
+    + EliteEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+class MobEnemyProduct {
+- shootStrategy:AircraftShoot
+    + MobEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+class SuperEliteEnemyProduct {
+    - shootStrategy:AircraftShoot
+    + SuperEliteEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+class EnemyBullet {
+    + EnemyBullet(int locationX, int locationY,
+     int speedX, int speedY, int power)
+    + update()
+}
+
+Observer <|.. AbstractAircraft
+Observer <|.. BaseBullet
+
+BaseBullet <|-- EnemyBullet
+AbstractAircraft <|-- EliteEnemyProduct
+AbstractAircraft <|-- MobEnemyProduct
+AbstractAircraft <|-- SuperEliteEnemyProduct
+
+class BombSupplyProduct {
+    - observers:Observer []
+    - type:PropType
+    + BombSupplyProduct(int locationX, int locationY, int speedY, int speedX, int damage)
+    + getActivate(hero: HeroAircraft):void
+    + getType():PropType
+    + registerObserver(o :Observer)
+    + removeObserver(o :Observer)
+    + notifyObservers()
+}
+
+BombSupplyProduct o-- Observer
+AbstractGame ..> BombSupplyProduct
+
+
+@enduml

@@ -1,0 +1,385 @@
+@startuml
+
+' =============== 核心游戏类 ===============
+package "游戏核心" {
+  abstract class AbstractGame {
+    {abstract} void initializeDifficultySettings()
+    {abstract} void handleBossEnemyGeneration()
+    {abstract} void shootActionBossEnemy()
+    {abstract} int getDifficultyLevel()
+
+    # int enemyMaxNumber
+    # int eliteMaxNumber
+    # int superEliteMaxNumber
+    # int bossMaxNumber
+    # double mobEnemyProbability
+    # double eliteEnemyProbability
+    # double superEliteEnemyProbability
+  }
+
+  class GameEasy {
+    + GameEasy(boolean soundEnable)
+    # void initializeDifficultySettings()
+    # void handleBossEnemyGeneration()
+    # void shootActionBossEnemy()
+    # int getDifficultyLevel()
+  }
+
+  class GameNormal {
+    + GameNormal(boolean soundEnable)
+    # void initializeDifficultySettings()
+    # void handleBossEnemyGeneration()
+    # void shootActionBossEnemy()
+    # int getDifficultyLevel()
+  }
+
+  class GameHard {
+    + GameHard(boolean soundEnable)
+    # void initializeDifficultySettings()
+    # void handleBossEnemyGeneration()
+    # void shootActionBossEnemy()
+    # int getDifficultyLevel()
+  }
+
+  AbstractGame <|-- GameEasy
+  AbstractGame <|-- GameNormal
+  AbstractGame <|-- GameHard
+}
+
+' =============== 基础对象类 ===============
+package "基础对象" {
+  abstract class AbstractFlyingObject {
+    # locationX: int
+    # locationY: int
+    # speedX: int
+    # speedY: int
+    # image: BufferedImage
+    # width: int
+    # height: int
+    # isValid: boolean
+
+    + forward(): void
+    + crash(AbstractFlyingObject): boolean
+    + vanish(): void
+    + notValid(): boolean
+  }
+
+  abstract class AbstractAircraft {
+    # maxHp: int
+    # hp: int
+    + decreaseHp(int): void
+    + getHp(): int
+    + {abstract} shoot(): List<BaseBullet>
+  }
+
+  abstract class BaseBullet {
+    - power: int
+    + forward(): void
+    + getPower(): int
+  }
+
+  AbstractFlyingObject <|-- AbstractAircraft
+  AbstractFlyingObject <|-- BaseBullet
+}
+
+' =============== 英雄系统 ===============
+package "英雄系统" {
+  class HeroAircraft {
+    - shootStrategy: AircraftShoot
+    + forward(): void
+    + shoot(): List<BaseBullet>
+    + increaseHp(): void
+    + setShootStrategy(AircraftShoot): void
+  }
+
+  class HeroSingleton {
+    - instance: HeroSingleton
+    - HeroSingleton(int, int, int, int, int)
+    + getInstance(int, int, int, int, int): HeroSingleton
+  }
+
+  class HeroBullet {
+    + HeroBullet(int, int, int, int, int)
+  }
+
+  AbstractAircraft <|-- HeroAircraft
+  HeroAircraft <|-- HeroSingleton
+  BaseBullet <|-- HeroBullet
+
+  AbstractGame --> HeroSingleton
+}
+
+' =============== 敌机系统 ===============
+package "敌机系统" {
+  abstract class EnemyCreator {
+    # e: AbstractAircraft
+    + {abstract} createNewEnemy(int, int): AbstractAircraft
+  }
+
+  class EliteEnemy {
+      + EliteEnemy()
+      + createNewEnemy(int, int): EliteEnemyProduct
+    }
+
+     class SuperEliteEnemy {
+        + EliteEnemy()
+        + createNewEnemy(int, int): EliteEnemyProduct
+      }
+
+    class MobEnemy {
+      + MobEnemy()
+      + createNewEnemy(int, int): MobEnemyProduct
+    }
+
+    class BossEnemy {
+      + BossEnemy()
+      + createNewEnemy(int, int): BossEnemyProduct
+    }
+
+    class EliteEnemyProduct {
+      + forward(): void
+      + shoot(): List<BaseBullet>
+    }
+
+    class SuperEliteEnemyProduct {
+        + forward(): void
+        + shoot(): List<BaseBullet>
+      }
+
+    class MobEnemyProduct {
+      + forward(): void
+      + shoot(): List<BaseBullet>
+    }
+
+    class BossEnemyProduct {
+      + forward(): void
+      + shoot(): List<BaseBullet>
+    }
+
+    class EnemyBullet {
+      + EnemyBullet(int, int, int, int, int)
+    }
+
+    EnemyCreator <|-- EliteEnemy
+    EnemyCreator <|-- MobEnemy
+    EnemyCreator <|-- BossEnemy
+    EnemyCreator <|-- SuperEliteEnemy
+
+    AbstractAircraft <|-- EliteEnemyProduct
+    AbstractAircraft <|-- MobEnemyProduct
+    AbstractAircraft <|-- BossEnemyProduct
+    AbstractAircraft <|-- SuperEliteEnemyProduct
+    BaseBullet <|-- EnemyBullet
+
+  EnemyCreator ..> AbstractAircraft
+  EliteEnemy ..> EliteEnemyProduct
+  MobEnemy ..> MobEnemyProduct
+  BossEnemy ..> BossEnemyProduct
+  SuperEliteEnemy ..> SuperEliteEnemyProduct
+
+  AbstractGame ..> EnemyCreator
+}
+
+' =============== 道具系统 ===============
+package "道具系统" {
+  enum PropType {
+    HEAL
+    FIRE
+    BOMB
+  }
+
+  abstract class FlyingProps {
+    + {abstract} getType(): PropType
+    + {abstract} getActivated(HeroAircraft): void
+  }
+
+  class FireSupplyProduct {
+    - type: PropType
+    + getActivated(HeroAircraft): void
+    + getType(): PropType
+  }
+
+  class BombSupplyProduct {
+    - type: PropType
+    - observers: List<Observer>
+    + getActivated(HeroAircraft): void
+    + getType(): PropType
+    + registerObserver(Observer): void
+    + notifyObservers(): void
+  }
+
+  class HpPackProduct {
+    - hpRecover: int
+    - type: PropType
+    + getActivated(HeroAircraft): void
+    + getType(): PropType
+  }
+
+  class SuperFireSupplyProduct {
+    - type: PropType
+    + getActivated(HeroAircraft): void
+    + getType(): PropType
+  }
+
+  abstract class PropCreator {
+    # p: FlyingProps
+    + {abstract} createNewProp(int, int, int, int): FlyingProps
+  }
+
+  class FireSupplyCreator {
+    + FireSupplyCreator()
+    + createNewProp(int, int, int, int): FireSupplyProduct
+  }
+
+  class BombSupplyCreator {
+    + BombSupplyCreator()
+    + createNewProp(int, int, int, int): BombSupplyProduct
+  }
+
+  class HpPackCreator {
+    + HpPackCreator()
+    + createNewProp(int, int, int, int): HpPackProduct
+  }
+
+  class SuperFireSupplyCreator {
+    + SuperFireSupplyCreator()
+    + createNewProp(int, int, int, int): SuperFireSupplyProduct
+  }
+
+  AbstractFlyingObject <|-- FlyingProps
+  FlyingProps <|-- FireSupplyProduct
+  FlyingProps <|-- BombSupplyProduct
+  FlyingProps <|-- HpPackProduct
+  FlyingProps <|-- SuperFireSupplyProduct
+
+  PropCreator <|-- FireSupplyCreator
+  PropCreator <|-- BombSupplyCreator
+  PropCreator <|-- HpPackCreator
+  PropCreator <|-- SuperFireSupplyCreator
+
+  PropCreator ..> FlyingProps
+  FireSupplyCreator ..> FireSupplyProduct
+  BombSupplyCreator ..> BombSupplyProduct
+  HpPackCreator ..> HpPackProduct
+  SuperFireSupplyCreator ..> SuperFireSupplyProduct
+
+  AbstractGame --> PropCreator
+  FlyingProps --> PropType
+}
+
+' =============== 分数系统 ===============
+package "分数系统" {
+ class ScoreRecord {
+         - rank : int
+         - playerName : String
+         - score : int
+         - recordTime : LocalDateTime
+         + ScoreRecord(playerName, score, recordTime)
+         + getRank() : int
+         + getPlayerName() : String
+         + getScore() : int
+         + getRecordTime() : LocalDateTime
+         + setRank(int rank) : void
+         + toString():String
+     }
+
+
+     interface ScoreDao {
+         + insert(record : ScoreRecord) : void
+         + getTopN(n : int) : List<ScoreRecord>
+         + deleteByIndex(int index)：void
+     }
+
+     class ScoreDaoImplEasy {
+         - file: Path
+         + insert(record : ScoreRecord) : void
+         + getTopN(n : int) : List<ScoreRecord>
+         + deleteByIndex(int index):void
+         - lineToRecord(line : String) : ScoreRecord
+     }
+
+     class ScoreDaoImplNormal {
+             - file: Path
+             + insert(record : ScoreRecord) : void
+             + getTopN(n : int) : List<ScoreRecord>
+             + deleteByIndex(int index):void
+             - lineToRecord(line : String) : ScoreRecord
+     }
+
+     class ScoreDaoImplHard {
+             - file: Path
+             + insert(record : ScoreRecord) : void
+             + getTopN(n : int) : List<ScoreRecord>
+             + deleteByIndex(int index):void
+             - lineToRecord(line : String) : ScoreRecord
+     }
+
+     class ScoreService {
+   - dao : ScoreDao
+   + ScoreService(dao : ScoreDao)
+   + saveScore(playerName : String, score : int) : void
+   + getTopN(n : int) : List<ScoreRecord>
+   + deleteByIndex(int index):void
+ }
+
+
+ ScoreDao <|.. ScoreDaoImplEasy : implements
+ ScoreDao <|.. ScoreDaoImplNormal : implements
+ ScoreDao <|.. ScoreDaoImplHard : implements
+ ScoreService --> ScoreDao : uses
+ ScoreDaoImplEasy --> ScoreRecord : uses
+ ScoreDaoImplNormal --> ScoreRecord : uses
+ ScoreDaoImplHard --> ScoreRecord : uses
+
+ AbstractGame --> ScoreService
+}
+
+' =============== 观察者模式 ===============
+package "观察者模式" {
+  interface Observer {
+    + update(): void
+  }
+
+  Observer <|.. AbstractAircraft
+  Observer <|.. BaseBullet
+
+  BombSupplyProduct o-- Observer
+  AbstractGame ..> BombSupplyProduct
+}
+
+' =============== 样式设置 ===============
+hide empty fields
+
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor #444444
+    AttributeFontStyle italic
+    AbstractBackgroundColor #FFEEDD
+}
+
+skinparam package {
+    BackgroundColor #E6F3FF
+    BorderColor #0066CC
+}
+
+skinparam inheritance {
+    ArrowColor #FF0000
+    LineThickness 2
+}
+
+skinparam implements {
+    ArrowColor #00AA00
+    LineStyle dotted
+}
+
+skinparam dependency {
+    ArrowColor #0066FF
+    LineStyle dashed
+}
+
+skinparam association {
+    ArrowColor #AA00AA
+}
+
+@enduml

@@ -1,0 +1,123 @@
+@startuml
+
+abstract class AbstractGame
+
+abstract class AbstractFlyingObject
+{
+    # locationX:int
+    # locationY:int
+    # speedX:int
+    # speedY:int
+    # image:BufferedImage
+    # width:int
+    # height:int
+    # isValid:boolean
+
+    + AbstractFlyingObject(int locationX, int locationY, int speedX, int speedY)
+    + forward():void
+    + crash(AbstractFlyingObject flyingObject):boolean
+    + setLocation(double locationX, double locationY):void
+    + getLocationX():int
+    + getLocationY():int
+    + getSpeedY():int
+    + getImage():BufferedImage
+    + getWidth():int
+    + getHeight():int
+    + notValid():boolean
+    + vanish():void
+}
+
+abstract class AbstractAircraft
+{
+	# maxHp:int
+    # hp:int
+    + AbstractAircraft(int locationX, int locationY, int speedX, int speedY, int hp)
+    + decreaseHp(int decrease):void
+    + getHp():int
+    + {abstract} shoot():List<BaseBullet>
+ }
+
+abstract class EnemyCreator {
+    # e:AbstractAircraft
+    + EnemyCreator()
+    # {abstract}createNewEnemy(int hp, int speed):AbstractAircraft
+}
+
+class EliteEnemy { 
+    + EliteEnemy()
+    + createNewEnemy(int hp, int speed):EliteEnemyProduct
+}
+
+class MobEnemy {
+    + MobEnemy()
+    + createNewEnemy(int hp, int speed):MobEnemyProduct
+}
+
+class BossEnemy {
+    + BossEnemy
+    # createNewEnemy(int hp, int speed):BossEnemyProduct
+    
+}
+
+class SuperEliteEnemy {
+    + SuperEliteEnemy()
+    + createNewEnemy(int hp, int speed):SuperEliteEnemyProduct
+}
+
+EnemyCreator <|-- EliteEnemy
+EnemyCreator <|-- MobEnemy
+EnemyCreator <|-- BossEnemy
+EnemyCreator <|-- SuperEliteEnemy
+
+
+class EliteEnemyProduct {
+    - shootStrategy:AircraftShoot
+    + EliteEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+class MobEnemyProduct {
+- shootStrategy:AircraftShoot
+    + MobEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void 
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+class BossEnemyProduct {
+- shootStrategy:AircraftShoot
+    + BossEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+class SuperEliteEnemyProduct {
+    - shootStrategy:AircraftShoot
+    + SuperEliteEnemyProduct(int locationX, int locationY, int speedX, int speedY, int hp)
+    + forward():void
+    + shoot():List<BaseBullet>
+    + update():void
+}
+
+AbstractAircraft <|-- EliteEnemyProduct
+AbstractAircraft <|-- MobEnemyProduct
+AbstractAircraft <|-- BossEnemyProduct
+AbstractAircraft <|-- SuperEliteEnemyProduct
+
+AbstractFlyingObject <|-- AbstractAircraft
+
+'=============== 抽象层 =================
+EnemyCreator ..> AbstractAircraft : <<create>>
+
+'=============== 具体层 =================
+EliteEnemy  ..> EliteEnemyProduct : <<create>>
+MobEnemy    ..> MobEnemyProduct   : <<create>>
+BossEnemy   ..> BossEnemyProduct  : <<create>>
+SuperEliteEnemy ..> SuperEliteEnemyProduct: <<create>>
+
+AbstractGame ..> EnemyCreator
+
+@enduml

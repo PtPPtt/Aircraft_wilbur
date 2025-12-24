@@ -1,0 +1,73 @@
+@startuml
+
+interface AircraftShoot 
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class BossShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class MobShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class SuperEliteShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class EliteShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class HeroNomalShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class HeroFireShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+class HeroSuperFireShoot
+{
+    + shoot(AbstractAircraft craft):List<BaseBullet>
+}
+
+AircraftShoot <|.. BossShoot : <<implement>>
+AircraftShoot <|.. MobShoot : <<implement>>
+AircraftShoot <|.. SuperEliteShoot : <<implement>>
+AircraftShoot <|.. EliteShoot : <<implement>>
+AircraftShoot <|.. HeroNomalShoot : <<implement>>
+AircraftShoot <|.. HeroFireShoot : <<implement>>
+AircraftShoot <|.. HeroSuperFireShoot : <<implement>>
+
+class HeroAircraft {
+}
+
+class EliteEnemyProduct {
+}
+
+class MobEnemyProduct {
+}
+
+class BossEnemyProduct {
+}
+
+class SuperEliteEnemyProduct {
+}
+
+HeroAircraft ..> AircraftShoot: <<containment>>
+EliteEnemyProduct ..> AircraftShoot: <<containment>>
+MobEnemyProduct ..> AircraftShoot: <<containment>>
+BossEnemyProduct ..> AircraftShoot: <<containment>>
+SuperEliteEnemyProduct ..> AircraftShoot: <<containment>>
+
+
+@enduml
